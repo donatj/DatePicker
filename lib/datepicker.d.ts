@@ -52,6 +52,7 @@ declare class DatePicker {
      * @param {?Date} date
      */
     setPickerDate(date: Date | string | null): void;
+    private isDayEnabled;
     /**
      * Get the current date of the picker
      *

@@ -231,6 +231,10 @@ class DatePicker {
 				userDate = this.parseUserDate(date);
 			}
 
+			if (userDate !== null && !this.isDayEnabled(userDate)) {
+				const previous = this.options.pickerDate;
+				userDate = previous && this.isDayEnabled(previous) ? previous : null;
+			}
 			this.setPickerDate(userDate);
 
 			return;
@@ -243,6 +247,19 @@ class DatePicker {
 			this.setMonth(this.options.pickerDateUTC ? date.getUTCMonth() : date.getMonth());
 			this.setYear(this.options.pickerDateUTC ? date.getUTCFullYear() : date.getFullYear());
 		}
+	}
+
+	private isDayEnabled(date: Date): boolean {
+		// Compare the same midnight as the calendar, even for a custom parser
+		// that returned a time of day. Leave the caller's Date unchanged.
+		const day = new Date(date.getTime());
+		if (this.options.pickerDateUTC) {
+			day.setUTCHours(0, 0, 0, 0);
+		} else {
+			day.setHours(0, 0, 0, 0);
+		}
+		return (this.options.minDate === null || this.options.minDate <= day)
+			&& (this.options.maxDate === null || this.options.maxDate >= day);
 	}
 
 	/**
@@ -369,8 +386,7 @@ class DatePicker {
 				dayDate = new Date(workingDate.getFullYear(), workingDate.getMonth(), i);
 			}
 
-			if ((this.options.minDate === null || this.options.minDate <= dayDate)
-				&& (this.options.maxDate === null || this.options.maxDate >= dayDate)) {
+			if (this.isDayEnabled(dayDate)) {
 				td.addEventListener('click', ((date: Date) => {
 					return () => {
 						this.setPickerDate(date);
